@@ -1,0 +1,67 @@
+# Újrahasznált workflow: minden egedi.art alprojekt ezt hívja.
+# A hívó repo csak egy 6 soros deploy.yml-t és egy deploy.conf-ot tart.
+name: egedi.art deploy
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'A hívó repo mely commitját tegyük ki (alap: ami elindította)'
+        type: string
+        required: false
+        default: ''
+      dry_run:
+        description: 'Csak próba, ne írjon a szerverre'
+        type: boolean
+        required: false
+        default: false
+      force_deletes:
+        description: 'Engedd át a MAX_DELETES korlátot'
+        type: boolean
+        required: false
+        default: false
+    secrets:
+      EGEDI_DEPLOY_BUNDLE:
+        required: true
+
+# Egyszerre csak egy deploy fusson repónként — két gyors mobil commit
+# különben egymásra rsyncelne, és a lassabb felülírná a frissebbet.
+concurrency:
+  group: egedi-deploy-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: A projekt fájljai
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: A deployer
+        uses: actions/checkout@v4
+        with:
+          repository: 0longrun/egedi-ci
+          ref: main
+          path: .egedi-ci
+
+      - name: Feltöltés
+        env:
+          EGEDI_DEPLOY_BUNDLE: ${{ secrets.EGEDI_DEPLOY_BUNDLE }}
+          FORCE_DELETES: ${{ inputs.force_deletes && '1' || '0' }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            bash .egedi-ci/deploy.sh
+          else
+            bash .egedi-ci/deploy.sh --go
+          fi
+
+      - name: Összegzés
+        if: always()
+        run: |
+          echo "### egedi.art deploy" >> $GITHUB_STEP_SUMMARY
+          echo "- repo: \`${{ github.repository }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- commit: \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- eredmény: **${{ job.status }}**" >> $GITHUB_STEP_SUMMARY
