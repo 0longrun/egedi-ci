@@ -74,3 +74,42 @@ sort a szerver `~/.ssh/authorized_keys`-éből — a desktop deploy attól még 
 
 Ez a repo szándékosan **publikus**, mert a hívó repók így érik el a workflowt
 külön hozzáférés-beállítás nélkül. Titok nincs benne — csak a script.
+
+## Mobilról, kikapcsolt desktoppal
+
+A feltöltést a GitHub futtatója végzi, ezért a géped állapota közömbös.
+Három út, mind működik telefonon:
+
+1. **Claude Code a weben** (`claude.ai/code`) — megnyitod a projekt repóját,
+   megkéred, hogy módosítsa a fájlokat és pusholjon. A deploy magától indul.
+   A Kinsta-kulcs itt sem kerül a chatbe: a session csak gitbe ír, a titok a
+   GitHub Secretsben marad.
+2. **GitHub mobilapp / github.dev** — közvetlen fájlszerkesztés, commit a
+   `main`-re.
+3. **Kézi indítás** — Actions fül → `deploy` → *Run workflow*. Itt kérhetsz
+   `dry_run`-t is: megmutatja mi változna, anélkül hogy írna a szerverre.
+
+### Új aloldal telefonról
+
+Ha a szerveren még nincs meg a mappa, a `deploy.conf`-ba kell egy sor:
+
+```
+REMOTE_SUBDIR=ujoldal
+CREATE_SUBDIR=1
+URL=https://egedi.art/ujoldal/
+```
+
+Az első sikeres deploy után a `CREATE_SUBDIR=1` sort nyugodtan törölheted —
+onnantól visszaáll a szigorúbb "csak létező mappába írok" védelem.
+
+Új *repo* létrehozásához viszont még kell egy egyszeri lépés a desktopról
+(`egedi-ci-onboard.sh`), mert a secretet oda kell tenni. Ha ezt is telefonról
+akarod, a legegyszerűbb, ha az új aloldalt egy már bekötött repo alkönyvtárába
+teszed.
+
+## Ha egyszer csak elromlik
+
+A CI-kulcs a site `~/.ssh/authorized_keys` fájljában van, amit **nem a Kinsta
+kezel**. Ha a Kinsta újraépíti a konténert, ez a fájl kiürülhet, és a deploy
+`Permission denied`-dal áll meg. Javítás: tedd fel a `ci_key.pub`-ot
+MyKinsta → SSH Keys alá (ott tartós), vagy fűzd hozzá újra a fájlhoz.
