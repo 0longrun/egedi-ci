@@ -66,7 +66,10 @@ RSYNC=(rsync -az --delete --chmod=D755,F644
   --exclude='.claude/' --exclude='.specstory/' --exclude='CLAUDE.md'
   --exclude='deploy.conf' --exclude='node_modules/' --exclude='.env' --exclude='.env.*'
   --exclude='*.pem' --exclude='*.key' --exclude='.DS_Store' --exclude='*:Zone.Identifier'
-  --exclude='README.md')
+  --exclude='README.md'
+  # A workflow ide klonozza magat a deployert (actions/checkout a workspace-en
+  # belulre kenyszerit). Enelkul a sajat scriptunk is felmenne az elo oldalra.
+  --exclude='.egedi-ci/')
 
 IFS=',' read -ra EX <<< "$EXCLUDES"
 for e in "${EX[@]}"; do [ -n "$e" ] && RSYNC+=(--exclude="$e"); done
