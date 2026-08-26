@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lássuk — teszt</title>
+<style>
+  :root {
+    --bg: #f6f1e7;
+    --card: #fffdf9;
+    --ink: #2f2a24;
+    --muted: #7c7266;
+    --line: #e6ddcd;
+    --accent: #b4642f;
+    --accent-ink: #fffdf9;
+    --fur: #d9a066;
+    --fur-dark: #b97f47;
+    --nose: #e08a8a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1a17;
+      --card: #262320;
+      --ink: #efe7db;
+      --muted: #a2988a;
+      --line: #3a352f;
+      --accent: #d4813f;
+      --accent-ink: #1c1a17;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 32px 28px 36px;
+    width: min(420px, 100%);
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(0,0,0,.06);
+  }
+  .cica { width: 160px; height: 160px; display: block; margin: 0 auto 18px; }
+  h1 { font-size: 1.4rem; margin: 0 0 6px; letter-spacing: -.01em; }
+  p { margin: 0 0 26px; color: var(--muted); font-size: .95rem; }
+  button {
+    font: inherit;
+    font-weight: 600;
+    color: var(--accent-ink);
+    background: var(--accent);
+    border: 0;
+    border-radius: 12px;
+    padding: 13px 34px;
+    cursor: pointer;
+    transition: transform .12s ease, filter .12s ease;
+  }
+  button:hover { filter: brightness(1.06); }
+  button:active { transform: translateY(1px); }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  /* a farok lassan billeg — csak dísz */
+  .farok { transform-origin: 146px 158px; animation: billeg 3.4s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .farok { animation: none; } }
+  @keyframes billeg {
+    0%, 100% { transform: rotate(-6deg); }
+    50%      { transform: rotate(8deg); }
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <svg class="cica" viewBox="0 0 200 200" role="img" aria-label="Ülő cica">
+      <ellipse cx="100" cy="182" rx="58" ry="9" fill="rgba(0,0,0,.07)"/>
+      <path class="farok" d="M144 156 q34 4 29 -20 q-4 -17 -19 -14 q-11 2 -7 12"
+            fill="none" stroke="var(--fur-dark)" stroke-width="13" stroke-linecap="round"/>
+      <path d="M62 178 q-14 -46 8 -74 q30 -22 60 0 q22 28 8 74 z" fill="var(--fur)"/>
+      <ellipse cx="78" cy="176" rx="15" ry="8" fill="var(--fur-dark)" opacity=".5"/>
+      <ellipse cx="122" cy="176" rx="15" ry="8" fill="var(--fur-dark)" opacity=".5"/>
+      <path d="M62 74 l-4 -32 l30 16 z" fill="var(--fur)"/>
+      <path d="M138 74 l4 -32 l-30 16 z" fill="var(--fur)"/>
+      <path d="M65 71 l-2 -19 l17 9 z" fill="var(--nose)" opacity=".6"/>
+      <path d="M135 71 l2 -19 l-17 9 z" fill="var(--nose)" opacity=".6"/>
+      <ellipse cx="100" cy="86" rx="46" ry="40" fill="var(--fur)"/>
+      <g fill="var(--ink)">
+        <ellipse cx="83" cy="83" rx="5" ry="6.5"/>
+        <ellipse cx="117" cy="83" rx="5" ry="6.5"/>
+      </g>
+      <circle cx="84.8" cy="80.6" r="1.8" fill="#fff"/>
+      <circle cx="118.8" cy="80.6" r="1.8" fill="#fff"/>
+      <path d="M94 99 h12 l-6 6 z" fill="var(--nose)"/>
+      <path d="M100 105 q-6 7 -12 1 M100 105 q6 7 12 1"
+            fill="none" stroke="var(--fur-dark)" stroke-width="2.5" stroke-linecap="round"/>
+      <g stroke="var(--fur-dark)" stroke-width="2" stroke-linecap="round" opacity=".8">
+        <path d="M60 96 l-22 -5 M60 102 l-22 4"/>
+        <path d="M140 96 l22 -5 M140 102 l22 4"/>
+      </g>
+    </svg>
+
+    <h1>Lássuk</h1>
+    <p>Teszt oldal. A gomb nem csinál semmit — pont ez a lényeg.</p>
+    <button type="button">Mehet</button>
+  </main>
+</body>
+</html>

@@ -1,0 +1,17 @@
+name: deploy lassuk
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lassuk/**'
+      - 'deploy.conf'
+      - '.github/workflows/deploy-lassuk.yml'
+  workflow_dispatch:
+    inputs:
+      dry_run: { type: boolean, default: false }
+jobs:
+  deploy:
+    uses: 0longrun/egedi-ci/.github/workflows/deploy.yml@main
+    with:
+      dry_run: ${{ inputs.dry_run || false }}
+    secrets: inherit
