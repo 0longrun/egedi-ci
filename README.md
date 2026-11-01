@@ -51,6 +51,22 @@ jobs:
 | `PURGE_CACHE` | `1` = Kinsta page cache ürítés (alap) |
 | `MAX_DELETES` | ennyi törlés felett megáll (alap: 20) |
 
+### Több alprojekt egy repóban
+
+Ha egy repo több aloldalt szolgál ki, nem muszáj repónként egy `deploy.conf`-ot
+tartani: a hívó workflow megmondhatja, melyik konfigot olvassa.
+
+```yaml
+    with:
+      conf: conf/lassuk.conf
+```
+
+Alprojektenként egy hívó workflow és egy konfig kell, a `paths:` szűrővel a
+saját mappájára. A konfigot érdemes a feltöltött mappán **kívül** tartani
+(pl. `conf/`), így az `rsync` kizárásoktól függetlenül sem kerülhet ki az élő
+oldalra. A `concurrency` csoport a konfig nevét is tartalmazza, tehát két külön
+aloldal deployja futhat egyszerre — ugyanazé viszont továbbra sem.
+
 ## A három védelem
 
 Élő WordPress dokumentumgyökér alá írunk, ezért:

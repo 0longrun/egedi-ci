@@ -20,14 +20,21 @@ on:
         type: boolean
         required: false
         default: false
+      conf:
+        description: 'Melyik konfigot olvassa (alap: ./deploy.conf). Egy repóban
+          több alprojekthez: mindegyik a saját mappájában tartja a deploy.conf-ját.'
+        type: string
+        required: false
+        default: ''
     secrets:
       EGEDI_DEPLOY_BUNDLE:
         required: true
 
-# Egyszerre csak egy deploy fusson repónként — két gyors mobil commit
-# különben egymásra rsyncelne, és a lassabb felülírná a frissebbet.
+# Egyszerre csak egy deploy fusson alprojektenként — két gyors mobil commit
+# különben egymásra rsyncelne, és a lassabb felülírná a frissebbet. Két külön
+# alprojekt más-más távoli mappába ír, azok nyugodtan futhatnak egyszerre.
 concurrency:
-  group: egedi-deploy-${{ github.repository }}
+  group: egedi-deploy-${{ github.repository }}-${{ inputs.conf }}
   cancel-in-progress: false
 
 jobs:
@@ -51,6 +58,7 @@ jobs:
         env:
           EGEDI_DEPLOY_BUNDLE: ${{ secrets.EGEDI_DEPLOY_BUNDLE }}
           FORCE_DELETES: ${{ inputs.force_deletes && '1' || '0' }}
+          EGEDI_PROJECT_CONF: ${{ inputs.conf }}
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             bash .egedi-ci/deploy.sh
@@ -64,4 +72,5 @@ jobs:
           echo "### egedi.art deploy" >> $GITHUB_STEP_SUMMARY
           echo "- repo: \`${{ github.repository }}\`" >> $GITHUB_STEP_SUMMARY
           echo "- commit: \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- konfig: \`${{ inputs.conf || './deploy.conf' }}\`" >> $GITHUB_STEP_SUMMARY
           echo "- eredmény: **${{ job.status }}**" >> $GITHUB_STEP_SUMMARY

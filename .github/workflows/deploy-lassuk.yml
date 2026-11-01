@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths:
       - 'lassuk/**'
-      - 'deploy.conf'
+      - 'conf/lassuk.conf'
       - '.github/workflows/deploy-lassuk.yml'
   workflow_dispatch:
     inputs:
@@ -13,5 +13,6 @@ jobs:
   deploy:
     uses: 0longrun/egedi-ci/.github/workflows/deploy.yml@main
     with:
+      conf: conf/lassuk.conf
       dry_run: ${{ inputs.dry_run || false }}
     secrets: inherit
